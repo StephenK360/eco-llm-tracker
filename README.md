@@ -1,4 +1,4 @@
-# 💧 Eco-LLM Tracker
+# 💧 Eco-LLM Tracker By Stephen Kassaw
 
 Eco-LLM Tracker is a Google Chrome browser extension that visualizes the hidden environmental water footprint of your Generative AI usage. By seamlessly integrating into platforms like ChatGPT and Google Gemini, it tracks your prompts and the AI's responses to calculate an estimated physical resource cost.
 
@@ -46,4 +46,4 @@ The default calculation assumes **0.05 ml of water per token processed**, based 
 To analyze your own usage patterns, click the **Export** button on the in-page dashboard or the **Export CSV** link in the popup to instantly download your behavioral data.
 
 ---
-*Developed for the CM3055 Interaction Design module.*
+*Developed by Stephen Kassaw for the CM3070 Computer Science Final Project module.*
