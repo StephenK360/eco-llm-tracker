@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eco-LLM Tracker</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 360px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 40%, #16213e 100%);
+      color: #f0f0f0;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      padding: 18px 20px 14px;
+      background: linear-gradient(135deg, rgba(3, 169, 244, 0.25), rgba(0, 150, 136, 0.15));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-icon {
+      font-size: 28px;
+      filter: drop-shadow(0 0 8px rgba(3, 169, 244, 0.4));
+    }
+
+    .header-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #4fc3f7, #03a9f4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      opacity: 0.5;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .header-actions a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background 0.2s;
+      cursor: pointer;
+      border: none;
+      color: inherit;
+    }
+
+    .header-actions a:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Bottles Section */
+    .bottles-section {
+      padding: 14px 20px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 56px;
+      background: rgba(0, 0, 0, 0.15);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .popup-bottle {
+      width: 24px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid #03a9f4;
+      border-radius: 6px 6px 4px 4px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+
+    .popup-bottle:hover { transform: scale(1.12); }
+
+    .popup-bottle::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 5px;
+      background: #03a9f4;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .popup-bottle-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(180deg, #4fc3f7, #03a9f4);
+      transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .popup-bottle.full .popup-bottle-fill { height: 100%; }
+
+    .popup-overflow {
+      font-size: 11px;
+      opacity: 0.6;
+      margin-left: 6px;
+      font-weight: 600;
+      color: #4fc3f7;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px 20px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .stat-card:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .stat-card.full-width {
+      grid-column: span 2;
+    }
+
+    .stat-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      opacity: 0.45;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #4fc3f7;
+      letter-spacing: -0.5px;
+    }
+
+    .stat-value.accent {
+      color: #4caf50;
+    }
+
+    .stat-value.orange {
+      color: #ff9800;
+    }
+
+    .stat-icon {
+      font-size: 14px;
+      margin-right: 4px;
+    }
+
+    /* Platform Breakdown */
+    .platform-section {
+      padding: 0 20px 12px;
+    }
+
+    .platform-section-title {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.4;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .platform-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      transition: all 0.2s;
+    }
+
+    .platform-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .platform-name {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .platform-stat {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4fc3f7;
+    }
+
+    /* Fun Fact */
+    .funfact {
+      margin: 0 20px 12px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, rgba(76, 175, 80, 0.12), rgba(0, 150, 136, 0.08));
+      border-radius: 10px;
+      border-left: 3px solid #4caf50;
+      font-size: 12px;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .funfact-icon { font-size: 16px; }
+
+    /* Chart */
+    .chart-section {
+      padding: 0 20px 14px;
+    }
+
+    .chart-section-title {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.4;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .chart-container {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    #usage-chart {
+      width: 100%;
+      height: 80px;
+    }
+
+    /* Buttons */
+    .actions {
+      padding: 0 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #03a9f4, #0288d1);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 4px 15px rgba(3, 169, 244, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: rgba(244, 67, 54, 0.15);
+      color: #ef5350;
+      border: 1px solid rgba(244, 67, 54, 0.2);
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 67, 54, 0.25);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.07);
+      color: #f0f0f0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-success {
+      background: rgba(76, 175, 80, 0.15);
+      color: #66bb6a;
+      border: 1px solid rgba(76, 175, 80, 0.2);
+    }
+
+    .btn-success:hover {
+      background: rgba(76, 175, 80, 0.25);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 10px 20px;
+      background: rgba(0, 0, 0, 0.2);
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      text-align: center;
+      font-size: 10px;
+      opacity: 0.35;
+      font-weight: 500;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: linear-gradient(135deg, #4caf50, #00c853);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(76, 175, 80, 0.4);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <span class="header-icon">💧</span>
+    <div class="header-text">
+      <h1>Eco-LLM Tracker</h1>
+      <p>v2.0 • AI Water Footprint Monitor</p>
+    </div>
+    <div class="header-actions">
+      <a id="settingsBtn" title="Settings">⚙️</a>
+    </div>
+  </div>
+
+  <!-- Bottles Visualization -->
+  <div class="bottles-section" id="bottles-section"></div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Session Water</div>
+      <div class="stat-value" id="session-water">0 ml</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Session Queries</div>
+      <div class="stat-value" id="session-queries">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Lifetime Water</div>
+      <div class="stat-value accent" id="lifetime-water">0 ml</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Lifetime Queries</div>
+      <div class="stat-value accent" id="lifetime-queries">0</div>
+    </div>
+    <div class="stat-card full-width">
+      <div class="stat-label">Avg Water per Query</div>
+      <div class="stat-value orange" id="avg-per-query">0 ml</div>
+    </div>
+  </div>
+
+  <!-- Per-Platform Breakdown -->
+  <div class="platform-section">
+    <div class="platform-section-title">Platform Breakdown (Lifetime)</div>
+    <div class="platform-row">
+      <span class="platform-name">🤖 ChatGPT</span>
+      <span class="platform-stat" id="chatgpt-water">0 ml</span>
+    </div>
+    <div class="platform-row">
+      <span class="platform-name">✨ Gemini</span>
+      <span class="platform-stat" id="gemini-water">0 ml</span>
+    </div>
+  </div>
+
+  <!-- Fun Fact -->
+  <div class="funfact" id="funfact">
+    <span class="funfact-icon">💧</span>
+    <span id="funfact-text">Every drop counts!</span>
+  </div>
+
+  <!-- Usage Chart -->
+  <div class="chart-section">
+    <div class="chart-section-title">Last 7 Days</div>
+    <div class="chart-container">
+      <canvas id="usage-chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <div class="btn-row">
+      <button class="btn btn-primary" id="exportJsonBtn">
+        <span>📊</span> JSON
+      </button>
+      <button class="btn btn-success" id="exportCsvBtn">
+        <span>📋</span> CSV
+      </button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="resetSessionBtn">
+        <span>🔄</span> Reset Session
+      </button>
+      <button class="btn btn-danger" id="resetAllBtn">
+        <span>🗑️</span> Reset All
+      </button>
+    </div>
+  </div>
+
+  <div class="footer">
+    Made with 💚 for a sustainable AI future
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="chart.js"></script>
+  <script src="popup.js"></script>
+</body>
+
+</html>
